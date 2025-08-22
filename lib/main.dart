@@ -104,17 +104,28 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
       ),
 
       drawer: Drawer(
-        child: ListView(
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(color: Colors.blue),
-              child: Center(
-                child: Text("Crypto Tracker",
-                    style: TextStyle(color: Colors.white, fontSize: 22)),
+        backgroundColor: Colors.white,
+        child: Column(children: [
+          UserAccountsDrawerHeader(
+            decoration: BoxDecoration(color: Colors.blue),
+            accountName: Text("Himanshu Chavda", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 21, color: Colors.white)),
+            accountEmail: Text("king148@gmail.com", style: TextStyle(fontSize: 18, color: Colors.white)),
+            currentAccountPicture: CircleAvatar(
+              backgroundColor: Colors.white,
+              child: ClipOval(
+                child: Image.network(
+                  "https://static.wikia.nocookie.net/fastandfurious/images/0/00/Paul.png/revision/latest/smart/width/250/height/250?cb=20150221185329",
+                  fit: BoxFit.cover,
+                  width: 90,
+                  height: 90,
+                ),
               ),
             ),
-            ListTile(leading: Icon(Icons.home), title: Text("Home")),
-            ListTile(leading: Icon(Icons.logout), title: Text("Logout")),
+          ),
+          ListTile(leading: Icon(Icons.home), title: Text("Home"), onTap: () {}),
+          ListTile(leading: Icon(Icons.history), title: Text("History"), onTap: () {}),
+          ListTile(leading: Icon(Icons.file_open), title: Text("Watch List"), onTap: () {}),
+          ListTile(leading: Icon(Icons.logout), title: Text("Logout"), onTap: () {}),
           ],
         ),
       ),
