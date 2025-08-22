@@ -13,22 +13,22 @@ class CryptoApp extends StatelessWidget {
       title: 'Crypto Tracker',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePage(),
+      home: CryptoHomePage(),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
+class CryptoHomePage extends StatefulWidget {
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<CryptoHomePage> createState() => _CryptoHomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _CryptoHomePageState extends State<CryptoHomePage> {
   List cryptoList = [];
   List filteredList = [];
   bool isLoading = true;
-  bool showSearch = false;
   String errorMessage = "";
+  bool showSearch = false;
   TextEditingController searchController = TextEditingController();
 
   @override
@@ -56,7 +56,7 @@ class _HomePageState extends State<HomePage> {
         });
       } else {
         setState(() {
-          errorMessage = "Failed to load data (Status ${response.statusCode})";
+          errorMessage = "Failed: ${response.statusCode}";
           isLoading = false;
         });
       }
@@ -85,7 +85,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Live Crypto Tracker"),
+        title: Text("Crypto Tracker"),
         actions: [
           IconButton(
             icon: Icon(showSearch ? Icons.close : Icons.search),
@@ -99,38 +99,26 @@ class _HomePageState extends State<HomePage> {
               });
             },
           ),
-          IconButton(
-            icon: Icon(Icons.refresh),
-            onPressed: fetchCryptoData,
-          ),
+          IconButton(icon: Icon(Icons.refresh), onPressed: fetchCryptoData),
         ],
       ),
 
       drawer: Drawer(
-        child: Column(children: [
-          UserAccountsDrawerHeader(
-            decoration: BoxDecoration(color: Colors.blue),
-            accountName: Text("Himanshu Chavda", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24, color: Colors.white)),
-            accountEmail: Text("king148@gmail.com", style: TextStyle(fontSize: 18, color: Colors.white)),
-            currentAccountPicture: CircleAvatar(
-              backgroundColor: Colors.white,
-              child: ClipOval(
-                child: Image.network(
-                  "https://static.wikia.nocookie.net/fastandfurious/images/0/00/Paul.png/revision/latest/smart/width/250/height/250?cb=20150221185329",
-                  fit: BoxFit.cover,
-                  width: 90,
-                  height: 90,
-                ),
+        child: ListView(
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(color: Colors.blue),
+              child: Center(
+                child: Text("Crypto Tracker",
+                    style: TextStyle(color: Colors.white, fontSize: 22)),
               ),
             ),
-          ),
-          ListTile(leading: Icon(Icons.home, color: Colors.black), title: Text("Home"), textColor: Colors.black, onTap: () {}),
-          ListTile(leading: Icon(Icons.file_open, color: Colors.black), title: Text("watch List"), textColor: Colors.black, onTap: () {}),
-          ListTile(leading: Icon(Icons.history, color: Colors.black), title: Text("Buy Coin History"), textColor: Colors.black, onTap: () {}),
-          ListTile(leading: Icon(Icons.contact_phone_sharp, color: Colors.black), title: Text("Contact us"), textColor: Colors.black, onTap: () {}),
-          ListTile(leading: Icon(Icons.logout, color: Colors.black), title: Text("Logout"), textColor: Colors.black, onTap: () {}),
-        ]),
+            ListTile(leading: Icon(Icons.home), title: Text("Home")),
+            ListTile(leading: Icon(Icons.logout), title: Text("Logout")),
+          ],
+        ),
       ),
+
       body: Column(
         children: [
           if (showSearch)
@@ -140,7 +128,7 @@ class _HomePageState extends State<HomePage> {
                 controller: searchController,
                 onChanged: filterSearch,
                 decoration: InputDecoration(
-                  hintText: "Search by name or symbol",
+                  hintText: "Search coin",
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                 ),
@@ -150,10 +138,7 @@ class _HomePageState extends State<HomePage> {
             child: isLoading
                 ? Center(child: CircularProgressIndicator())
                 : errorMessage.isNotEmpty
-                ? Center(
-              child: Text(errorMessage,
-                  style: TextStyle(color: Colors.red)),
-            )
+                ? Center(child: Text(errorMessage, style: TextStyle(color: Colors.red)))
                 : ListView.builder(
               itemCount: filteredList.length,
               itemBuilder: (context, index) {
@@ -163,47 +148,30 @@ class _HomePageState extends State<HomePage> {
                     0) >=
                     0;
 
-                return Card(
-                  margin: EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 4),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      child: Text(
-                        (coin["symbol"] ?? "?")
-                            .toString()
-                            .substring(0, 1),
-                      ),
-                    ),
-                    title: Text(
-                        "${coin["name"] ?? "Unknown"} (${coin["symbol"] ?? "?"})"),
-                    subtitle: Row(
-                      children: [
-                        Text(
-                          "Price: \$${coin["price_usd"] ?? "0"} | 24h: ${coin["percent_change_24h"] ?? "0"}%",
-                          style: TextStyle(
-                            color: isUp ? Colors.green : Colors.red,
-                          ),
-                        ),
-                        SizedBox(width: 5),
-                        Icon(
-                          isUp
-                              ? Icons.arrow_upward
-                              : Icons.arrow_downward,
-                          color: isUp ? Colors.green : Colors.red,
-                          size: 18,
-                        )
-                      ],
-                    ),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => DetailPage(
-                              coin: Map<String, dynamic>.from(coin)),
-                        ),
-                      );
-                    },
+                return ListTile(
+                  leading: CircleAvatar(
+                    child: Text((coin["symbol"] ?? "?")[0]),
                   ),
+                  title: Text("${coin["name"]} (${coin["symbol"]})"),
+                  subtitle: Text(
+                    "Price: \$${coin["price_usd"]} | 24h: ${coin["percent_change_24h"]}%",
+                    style: TextStyle(
+                      color: isUp ? Colors.green : Colors.red,
+                    ),
+                  ),
+                  trailing: Icon(
+                    isUp ? Icons.arrow_upward : Icons.arrow_downward,
+                    color: isUp ? Colors.green : Colors.red,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            DetailPage(coin: Map.from(coin)),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -225,52 +193,22 @@ class DetailPage extends StatelessWidget {
         (double.tryParse(coin["percent_change_24h"].toString()) ?? 0) >= 0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(coin["name"] ?? "Unknown"),
-      ),
+      appBar: AppBar(title: Text(coin["name"] ?? "Unknown")),
       body: Padding(
         padding: EdgeInsets.all(16.0),
-        child: Card(
-          elevation: 4,
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Symbol: ${coin["symbol"] ?? "N/A"}",
-                    style: TextStyle(fontSize: 18)),
-                SizedBox(height: 8),
-                Text("Price USD: \$${coin["price_usd"] ?? "0"}",
-                    style: TextStyle(fontSize: 18)),
-                SizedBox(height: 8),
-                Text("Price BTC: ${coin["price_btc"] ?? "0"}",
-                    style: TextStyle(fontSize: 18)),
-                SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(
-                      "24h Change: ${coin["percent_change_24h"] ?? "0"}%",
-                      style: TextStyle(
-                          fontSize: 18,
-                          color: isUp ? Colors.green : Colors.red),
-                    ),
-                    SizedBox(width: 5),
-                    Icon(
-                      isUp ? Icons.arrow_upward : Icons.arrow_downward,
-                      color: isUp ? Colors.green : Colors.red,
-                      size: 20,
-                    )
-                  ],
-                ),
-                SizedBox(height: 8),
-                Text("Market Cap: \$${coin["market_cap_usd"] ?? "0"}",
-                    style: TextStyle(fontSize: 18)),
-                SizedBox(height: 8),
-                Text("Volume (24h): \$${coin["volume24"] ?? "0"}",
-                    style: TextStyle(fontSize: 18)),
-              ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Symbol: ${coin["symbol"]}"),
+            Text("Price USD: \$${coin["price_usd"]}"),
+            Text("Price BTC: ${coin["price_btc"]}"),
+            Text(
+              "24h Change: ${coin["percent_change_24h"]}%",
+              style: TextStyle(color: isUp ? Colors.green : Colors.red),
             ),
-          ),
+            Text("Market Cap: \$${coin["market_cap_usd"]}"),
+            Text("Volume 24h: \$${coin["volume24"]}"),
+          ],
         ),
       ),
     );
